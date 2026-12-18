@@ -33,6 +33,7 @@ export function useLockers() {
       const next = idx >= 0
         ? items.map((it, i) => i === idx ? { ...it, qty: it.qty + qty } : it)
         : [...items, { name, qty, unit, addedAt: Date.now() }]
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
       return { ...prev, [lockerId]: next }
     })
   }, [update])

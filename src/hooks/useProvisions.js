@@ -25,6 +25,15 @@ function save(key, data) {
   try { localStorage.setItem(key, JSON.stringify(data)) } catch {}
 }
 
+// Alphabetise one category's items, keeping them in the same slots of the flat array
+function sortCategory(items, category) {
+  const sorted = items
+    .filter(it => it.category === category)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+  let i = 0
+  return items.map(it => it.category === category ? sorted[i++] : it)
+}
+
 export function useProvisions() {
   const [items,      setItems] = useState(() => load(ITEMS_KEY, defaultItems()))
   const [categories, setCats]  = useState(() => {
@@ -45,7 +54,8 @@ export function useProvisions() {
   const addItem = useCallback((name, category = 'My Items') => {
     if (!name.trim()) return
     setItems(prev => {
-      const next = [...prev, { id: Date.now(), name: name.trim(), category, checked: false, got: false, custom: true }]
+      const added = [...prev, { id: Date.now(), name: name.trim(), category, checked: false, got: false, custom: true }]
+      const next  = sortCategory(added, category)
       save(ITEMS_KEY, next)
       return next
     })

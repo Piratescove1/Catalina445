@@ -87,6 +87,7 @@ export function useInventory() {
         next = items.map((item, i) => i === idx ? { ...item, qty: item.qty + qty } : item)
       } else {
         next = [...items, { name, qty, unit, addedAt: Date.now() }]
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
       }
       return { ...prev, [compartmentId]: next }
     })
