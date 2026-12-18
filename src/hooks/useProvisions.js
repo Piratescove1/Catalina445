@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import { COMMON_PROVISIONS, PROVISION_CATEGORIES } from '../data/provisions'
+import { byName } from '../lib/sortItems'
 
 const ITEMS_KEY = 'c445-provisions'
 const CATS_KEY  = 'c445-prov-categories'
@@ -29,7 +30,7 @@ function save(key, data) {
 function sortCategory(items, category) {
   const sorted = items
     .filter(it => it.category === category)
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+    .sort(byName)
   let i = 0
   return items.map(it => it.category === category ? sorted[i++] : it)
 }
@@ -63,7 +64,9 @@ export function useProvisions() {
 
   const deleteItem = useCallback((id) => {
     setItems(prev => {
-      const next = prev.filter(it => it.id !== id)
+      const item = prev.find(it => it.id === id)
+      const kept = prev.filter(it => it.id !== id)
+      const next = item ? sortCategory(kept, item.category) : kept
       save(ITEMS_KEY, next)
       return next
     })
@@ -72,7 +75,9 @@ export function useProvisions() {
   const renameItem = useCallback((id, newName) => {
     if (!newName.trim()) return
     setItems(prev => {
-      const next = prev.map(it => it.id === id ? { ...it, name: newName.trim() } : it)
+      const item = prev.find(it => it.id === id)
+      const renamed = prev.map(it => it.id === id ? { ...it, name: newName.trim() } : it)
+      const next = item ? sortCategory(renamed, item.category) : renamed
       save(ITEMS_KEY, next)
       return next
     })
@@ -139,7 +144,7 @@ export function useProvisions() {
       // Reassign orphaned items to the first remaining category
       setItems(items => {
         const fallback = next[0]
-        const ni = items.map(it => it.category === name ? { ...it, category: fallback } : it)
+        const ni = sortCategory(items.map(it => it.category === name ? { ...it, category: fallback } : it), fallback)
         save(ITEMS_KEY, ni)
         return ni
       })

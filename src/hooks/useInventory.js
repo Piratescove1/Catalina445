@@ -14,6 +14,7 @@
  * page reloads and work fully offline.
  */
 import { useState, useCallback } from 'react'
+import { sortAllLists } from '../lib/sortItems'
 import { COMPARTMENTS } from '../data/compartments'
 
 const STORAGE_KEY = 'c445-inventory'
@@ -71,7 +72,10 @@ export function useInventory() {
 
   const updateInventory = useCallback((updater) => {
     setInventory(prev => {
-      const next = updater(prev)
+      const changed = updater(prev)
+      if (changed === prev) return prev
+      // Keep every compartment alphabetical whenever its contents change
+      const next = sortAllLists(changed)
       save(STORAGE_KEY, next)
       return next
     })
@@ -87,7 +91,6 @@ export function useInventory() {
         next = items.map((item, i) => i === idx ? { ...item, qty: item.qty + qty } : item)
       } else {
         next = [...items, { name, qty, unit, addedAt: Date.now() }]
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
       }
       return { ...prev, [compartmentId]: next }
     })

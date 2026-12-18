@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import { LOCKERS } from '../data/lockers'
+import { sortAllLists } from '../lib/sortItems'
 
 const STORAGE_KEY = 'c445-locker-inventory'
 
@@ -20,7 +21,10 @@ export function useLockers() {
 
   const update = useCallback((updater) => {
     setLockerInventory(prev => {
-      const next = updater(prev)
+      const changed = updater(prev)
+      if (changed === prev) return prev
+      // Keep every locker alphabetical whenever its contents change
+      const next = sortAllLists(changed)
       save(next)
       return next
     })
@@ -33,7 +37,6 @@ export function useLockers() {
       const next = idx >= 0
         ? items.map((it, i) => i === idx ? { ...it, qty: it.qty + qty } : it)
         : [...items, { name, qty, unit, addedAt: Date.now() }]
-            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
       return { ...prev, [lockerId]: next }
     })
   }, [update])
